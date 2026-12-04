@@ -1,0 +1,52 @@
+create database assignment;
+use assignment;
+#table creation
+create table orders(
+orderid int,
+customername varchar(20),
+product varchar(20),
+qty int);
+#value insertion
+insert into orders values(1,"Regi","soap",3),(2,"Rufina","pen",10),(3,"Ronald","notebook",4);
+#backup table creation
+create table order_updates(
+id int,
+productname varchar(20),
+quantity int
+);
+#trigger creation
+delimiter $$
+create trigger updtrigger
+after update on orders
+for each row
+begin
+insert into order_updates values(new.orderid,new.product,new.qty);
+end $$
+delimiter ;
+#updation process
+update orders set qty=10 where orderid=3;
+set sql_safe_updates=0;
+select * from orders;
+select * from order_updates;
+#Output for backup table
+#id        productname       quantity
+#3          notebook           10
+------------------------------------------------------------------------------
+#Function creation
+delimiter $$
+create function displayname(id int)
+returns varchar(20)
+deterministic
+begin
+declare pname varchar(20);
+select product into pname from orders where orderid=2;
+return pname;
+end $$
+delimiter ;
+#to display function
+select displayname(2) as prodname;
+#Output
+#prodname
+#pen
+-------------------------------------------------------------------------------
+
